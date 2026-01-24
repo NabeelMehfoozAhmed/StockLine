@@ -1,0 +1,28 @@
+[
+  { "id": 1, "name": "Apple", "price": 189.45},
+  { "id": 2, "name": "Microsoft", "price": 412.30},
+  { "id": 3, "name": "NVIDIA", "price": 875.20},
+  { "id": 4, "name": "Google", "price": 142.50},
+  { "id": 5, "name": "Amazon", "price": 178.10},
+  { "id": 6, "name": "Meta", "price": 505.30},
+  { "id": 7, "name": "Tesla", "price": 175.60},
+  { "id": 8, "name": "Berkshire Hathaway", "price": 408.20},
+  { "id": 9, "name": "Eli Lilly", "price": 760.40},
+  { "id": 10, "name": "Broadcom", "price": 1350.00},
+  { "id": 11, "name": "JPMorgan Chase", "price": 195.40},
+  { "id": 12, "name": "Visa", "price": 282.10},
+  { "id": 13, "name": "UnitedHealth", "price": 495.30},
+  { "id": 14, "name": "Mastercard", "price": 465.80},
+  { "id": 15, "name": "Exxon Mobil", "price": 118.20},
+  { "id": 16, "name": "Johnson & Johnson", "price": 155.60},
+  { "id": 17, "name": "Home Depot", "price": 345.10},
+  { "id": 18, "name": "Procter & Gamble", "price": 162.40},
+  { "id": 19, "name": "Costco", "price": 725.90},
+  { "id": 20, "name": "AbbVie", "price": 178.40},
+  { "id": 21, "name": "Salesforce", "price": 302.10},
+  { "id": 22, "name": "AMD", "price": 190.50},
+  { "id": 23, "name": "Netflix", "price": 610.30},
+  { "id": 24, "name": "Walmart", "price": 60.20},
+  { "id": 25, "name": "Chevron", "price": 158.40}
+]
+

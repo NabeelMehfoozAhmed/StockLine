@@ -2,59 +2,67 @@
 //  WebSocketManager.swift
 //  StockLine
 //
-//  Created by Nash on 06/12/25.
+//  Created by Nabeel Mehfooz Ahmed on 06/12/25.
 //
 
 import Foundation
 import Combine
 
 class WebSocketManager: ObservableObject {
-    @Published var isConnected = false
-    @Published var receivedMessage: String?
-
     private var webSocketTask: URLSessionWebSocketTask?
     private var cancellables = Set<AnyCancellable>()
-
-    func connect(url: URL) {
-        webSocketTask = URLSession.shared.webSocketTask(with: url)
+    
+    let messageSubject = PassthroughSubject<[StockModel], Never>()
+    
+    init(url: URL) {
+        let session = URLSession(configuration: .default)
+        self.webSocketTask = session.webSocketTask(with: url)
+    }
+    
+    func connect() {
         webSocketTask?.resume()
-        isConnected = true
         listenForMessages()
     }
-
+    
     func disconnect() {
         webSocketTask?.cancel(with: .goingAway, reason: nil)
-        isConnected = false
     }
 
-    func sendMessage(_ message: String) {
-        let message = URLSessionWebSocketTask.Message.string(message)
-        webSocketTask?.send(message) { error in
-            if let error = error {
-                print("Error sending message: \(error)")
+    func sendData(_ stock: [StockModel]) {
+        if let jsonData = try? JSONEncoder().encode(stock) {
+            let data = URLSessionWebSocketTask.Message.data(jsonData)
+            webSocketTask?.send(data) { error in
+                if let error = error {
+                    print("WebSocket send error: \(error)")
+                }
             }
         }
     }
 
     private func listenForMessages() {
         webSocketTask?.receive { [weak self] result in
+            guard let self = self else { return }
+            
             switch result {
-            case .success(let message):
-                switch message {
-                case .string(let text):
-                    DispatchQueue.main.async {
-                        self?.receivedMessage = text
-                    }
-                case .data(let data):
-                    // Handle binary data if needed
-                    print("Received data: \(data)")
-                @unknown default:
-                    fatalError()
-                }
-                self?.listenForMessages() // Continue listening for more messages
             case .failure(let error):
-                print("Error receiving message: \(error)")
-                self?.isConnected = false
+                print("WebSocket receive error: \(error)")
+                
+            case .success(let message):
+                self.handleIncomingMessage(message)
+                
+                // catch the next message
+                self.listenForMessages()
+            }
+        }
+    }
+
+    private func handleIncomingMessage(_ data: URLSessionWebSocketTask.Message) {
+        if case .data(let data) = data {
+            do {
+                let decodedMessage = try JSONDecoder().decode([StockModel].self, from: data)
+                self.messageSubject.send(decodedMessage)
+            } catch {
+                print("Decoding error: \(error)")
             }
         }
     }

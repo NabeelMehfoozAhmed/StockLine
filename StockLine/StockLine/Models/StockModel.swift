@@ -6,5 +6,8 @@
 //
 
 struct StockModel: Hashable, Codable {
-    let stockName: String?
+    var id: Int?
+    var name: String?
+    var price: Double?
+    var change: Double?
 }

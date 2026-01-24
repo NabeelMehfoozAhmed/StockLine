@@ -8,21 +8,20 @@
 import SwiftUI
 
 struct StockListView: View {
-    var stockViewModel: StockViewModel = StockViewModel()
-    @State private var viewDidLoad = false
+    @StateObject private var stockViewModel = StockViewModel()
     
     var body: some View {
-        List(stockViewModel.stockList, id:\.self) { stock in
-            StockListCell(stockName: stock.stockName ?? "No Name")
-        }
-        .onAppear {
-            guard !viewDidLoad else { return }
-            viewDidLoad.toggle()
-            stockViewModel.connectToWebSocket()
+        NavigationStack {
+            List(stockViewModel.stocks.sorted(by: { ($0.price ?? 0.0) > ($1.price ?? 0.0) }), id: \.self) { stock in
+                NavigationLink(destination: StockDetailsView(stock: stock)) {
+                    StockListCell(
+                        name: stock.name ?? "Stock",
+                        price: stock.price ?? 0.0,
+                        change: stock.change ?? 0.0
+                    )
+                }
+            }
+            .navigationTitle("StockLine")
         }
     }
-}
-
-#Preview {
-    StockListView()
 }
