@@ -9,23 +9,27 @@ import Foundation
 import Combine
 
 class WebSocketManager: ObservableObject {
+    static let shared = WebSocketManager()
+    
+    @Published var isConnected = false
+    
     private var webSocketTask: URLSessionWebSocketTask?
     private var cancellables = Set<AnyCancellable>()
-    
+
     let messageSubject = PassthroughSubject<[StockModel], Never>()
-    
-    init(url: URL) {
-        let session = URLSession(configuration: .default)
-        self.webSocketTask = session.webSocketTask(with: url)
-    }
-    
+
     func connect() {
+        guard let URL = URL(string: "wss://echo.websocket.org") else { return }
+        let session = URLSession(configuration: .default)
+        webSocketTask = session.webSocketTask(with: URL)
         webSocketTask?.resume()
         listenForMessages()
+        isConnected = true
     }
     
     func disconnect() {
         webSocketTask?.cancel(with: .goingAway, reason: nil)
+        isConnected = false
     }
 
     func sendData(_ stock: [StockModel]) {

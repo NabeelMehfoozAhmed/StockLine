@@ -8,17 +8,24 @@
 import SwiftUI
 
 struct StockDetailsView: View {
-    var stock: StockModel
+    @StateObject private var stockViewModel: StockViewModel
+
+    init(stockId: Int?) {
+        _stockViewModel = StateObject(wrappedValue: StockViewModel(stockId: stockId))
+    }
+
     var body: some View {
         VStack {
-            Text("$\(stock.price ?? 0.0, specifier: "%.2f")")
+            Text("$\(stockViewModel.selectedStock?.price ?? 0.0, specifier: "%.2f")")
             Spacer().frame(height: 20)
                         
             HStack {
-                Text("$\(stock.change ?? 0.0, specifier: "%.2f")")
-                stock.change?.sign == .plus ? Image(systemName: "arrow.up").foregroundStyle(.green) : Image(systemName: "arrow.down").foregroundStyle(.red)
+                Text("$\(stockViewModel.selectedStock?.change ?? 0.0, specifier: "%.2f")")
+                stockViewModel.selectedStock?.change?.sign == .plus ? Image(systemName: "arrow.up").foregroundStyle(.green) : Image(systemName: "arrow.down").foregroundStyle(.red)
             }
         }
-        .navigationTitle(stock.name ?? "Stock")
+        .navigationTitle(stockViewModel.selectedStock?.name ?? "Stock")
+        .onAppear { stockViewModel.startObserving() }
+        .onDisappear { stockViewModel.stopObserving() }
     }
 }
