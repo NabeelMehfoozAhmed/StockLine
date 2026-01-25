@@ -56,7 +56,7 @@ class StockViewModel: ObservableObject {
             mockStocks = loadStocks()
         }
 
-        stocksTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+        stocksTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             self?.sendStocks()
         }
     }
